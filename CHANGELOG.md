@@ -1,9 +1,5 @@
 # Changelog
 
-## v3
-
-- Persist the drift report to `models/drift_report.csv` for downstream monitoring integration
-
 ## v2
 
 - Standardized all documentation, source comments, and runtime output in English

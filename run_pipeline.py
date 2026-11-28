@@ -38,9 +38,6 @@ def main():
     report = drift_report(train[cols], drifted[cols], cols[:4])
     print("[monitor] Drift report (first 4 features):")
     print(report.to_string(index=False))
-    report_path = MODEL_DIR / "drift_report.csv"
-    report.to_csv(report_path, index=False)
-    print(f"[monitor] Drift report saved to {report_path.relative_to(MODEL_DIR.parent)}")
 
 
 if __name__ == "__main__":
