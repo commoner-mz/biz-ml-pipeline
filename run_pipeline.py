@@ -1,6 +1,6 @@
-"""一键跑通：数据 -> 特征 -> 训练评估 -> 漂移监控演示。
+"""Pipeline entry point: data -> features -> training/evaluation -> drift monitoring.
 
-用法：python run_pipeline.py
+Usage: python run_pipeline.py
 """
 import joblib
 import numpy as np
@@ -12,11 +12,11 @@ from src.train import MODEL_DIR, train_and_select
 
 
 def main():
-    # 1. 数据处理：生成、清洗、分层划分
+    # 1. Data processing: build, clean, stratified split
     df = build_dataset()
     train, valid = split_and_save(df)
 
-    # 2. 特征工程：衍生特征 + 标准化（只在训练集 fit，防数据泄露）
+    # 2. Feature engineering: derived features + scaling (fit on training split only)
     train = add_business_features(train)
     valid = add_business_features(valid)
     cols = feature_columns(train)
@@ -25,17 +25,18 @@ def main():
     X_va = scaler.transform(valid[cols])
     y_tr, y_va = train["label"].values, valid["label"].values
 
-    # 3. 训练与评估：多候选模型择优保存
+    # 3. Training and evaluation: select the best candidate and persist artifacts
     name, model, metrics = train_and_select(X_tr, y_tr, X_va, y_va)
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(scaler, MODEL_DIR / "scaler.joblib")
 
-    # 4. 漂移监控演示：给验证集加扰动，模拟上线一段时间后的分布变化
+    # 4. Drift monitoring check: inject a controlled distribution shift into the
+    #    validation split to verify the detector behaves as expected
     drifted = valid.copy()
     rng = np.random.default_rng(0)
     drifted["f00"] = drifted["f00"] + rng.normal(1.5, 0.5, size=len(drifted))
     report = drift_report(train[cols], drifted[cols], cols[:4])
-    print("[monitor] 漂移检测（前 4 个特征）：")
+    print("[monitor] Drift report (first 4 features):")
     print(report.to_string(index=False))
 
 

@@ -1,7 +1,12 @@
-# 变更记录
+# Changelog
 
-## v1（初始版本）
+## v2
 
-- 搭建「数据 → 特征 → 训练评估 → 漂移监控」最小闭环
-- 样本权重处理不均衡；标准化仅训练集 fit 防泄露
-- PSI 漂移检测；JSONL 轻量实验记录
+- Standardized all documentation, source comments, and runtime output in English
+- Clarified pipeline usage, design notes, and drift-monitoring semantics
+
+## v1
+
+- Initial end-to-end pipeline: data processing, feature engineering, training/evaluation, PSI drift monitoring
+- Imbalance-aware training via sample weights; leakage-safe scaling
+- Append-only JSONL experiment records

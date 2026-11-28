@@ -5,7 +5,7 @@ __pycache__/
 .venv/
 venv/
 
-# 数据与模型产物（不入库：避免大文件，防止数据泄露）
+# Data and model artifacts (kept out of version control: large binaries, sensitive data)
 data/
 models/
 experiments/
@@ -13,7 +13,7 @@ mlruns/
 *.joblib
 *.pkl
 
-# IDE / 系统
+# IDE / OS
 .idea/
 .vscode/
 .DS_Store

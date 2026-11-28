@@ -1,7 +1,7 @@
-"""特征工程模块：业务衍生特征 + 标准化流水线。
+"""Feature engineering: derived business features and a reusable scaling pipeline.
 
-对应岗位职责 1：特征变换封装为可复用的 Pipeline，
-训练与线上推理共用同一套变换，避免训练- serving 不一致。
+The same transformer is shared between training and serving to avoid
+train/serving skew.
 """
 import numpy as np
 from sklearn.pipeline import Pipeline
@@ -9,7 +9,7 @@ from sklearn.preprocessing import StandardScaler
 
 
 def add_business_features(df):
-    """衍生特征示例：交叉项与对数变换（取绝对值保证 log1p 合法）。"""
+    """Derived features: interaction term and log transform (abs keeps log1p valid)."""
     df = df.copy()
     df["f00_x_f01"] = df["f00"] * df["f01"]
     df["f02_log1p"] = np.log1p(np.abs(df["f02"]))
@@ -17,7 +17,7 @@ def add_business_features(df):
 
 
 def build_feature_pipeline():
-    """标准化流水线；调用方必须只在训练集上 fit。"""
+    """Scaling pipeline; callers must fit on the training split only."""
     return Pipeline([("scaler", StandardScaler())])
 
 

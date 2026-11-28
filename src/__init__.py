@@ -1,1 +1,1 @@
-"""biz-ml-pipeline 源码包。"""
+"""biz-ml-pipeline source package."""

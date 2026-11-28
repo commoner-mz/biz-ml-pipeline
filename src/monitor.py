@@ -1,14 +1,14 @@
-"""线上监控模块：PSI 数据漂移检测。
+"""Production monitoring: PSI-based feature drift detection.
 
-对应岗位职责 4：监控数据漂移与效果衰减。
-PSI < 0.1 分布稳定；0.1 ~ 0.25 轻度漂移；> 0.25 显著漂移，应触发排查/重训。
+PSI < 0.1: stable; 0.1-0.25: moderate drift; > 0.25: significant drift
+(investigate upstream data or trigger retraining).
 """
 import numpy as np
 import pandas as pd
 
 
 def psi(expected, actual, bins=10):
-    """计算单特征 PSI（Population Stability Index）。"""
+    """Population Stability Index for a single feature."""
     expected = np.asarray(expected, dtype=float)
     actual = np.asarray(actual, dtype=float)
     breakpoints = np.unique(np.quantile(expected, np.linspace(0, 1, bins + 1)))
@@ -22,10 +22,10 @@ def psi(expected, actual, bins=10):
 
 
 def drift_report(reference_df, current_df, feature_cols):
-    """逐特征输出 PSI 与漂移等级，按 PSI 降序排列。"""
+    """Per-feature PSI with severity level, sorted by PSI descending."""
     rows = []
     for c in feature_cols:
         score = psi(reference_df[c], current_df[c])
-        level = "稳定" if score < 0.1 else ("轻度漂移" if score < 0.25 else "显著漂移")
+        level = "stable" if score < 0.1 else ("moderate" if score < 0.25 else "significant")
         rows.append({"feature": c, "psi": round(score, 4), "level": level})
     return pd.DataFrame(rows).sort_values("psi", ascending=False)

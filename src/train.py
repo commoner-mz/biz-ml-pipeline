@@ -1,10 +1,9 @@
-"""模型训练与评估：样本权重处理不均衡 + 轻量实验记录。
+"""Model training and evaluation with imbalance-aware weighting and experiment logging.
 
-对应岗位职责 1/3/4：
-- 不均衡：正样本加权（权重 = 负/正比例），不改采样分布；
-- 防泄露：所有拟合只发生在训练集上（见 run_pipeline.py）；
-- 实验管理：参数/指标追加写入 experiments/experiments.jsonl，
-  生产环境可平滑替换为 MLflow（mlflow.log_params / log_metrics）。
+- Imbalance: positive-class sample weights derived from training statistics.
+- Leakage prevention: all fitting happens on the training split (see run_pipeline.py).
+- Experiment tracking: parameters/metrics appended to experiments/experiments.jsonl;
+  this layer can be replaced by MLflow (log_params / log_metrics) in production.
 """
 import json
 import time
@@ -22,7 +21,7 @@ EXP_DIR = ROOT / "experiments"
 
 
 def sample_weights(y):
-    """正样本加权，缓解不均衡；权重只由训练集统计得到。"""
+    """Positive-class weighting (neg/pos ratio) computed from the training split only."""
     y = np.asarray(y)
     pos = max(int(y.sum()), 1)
     neg = max(int(len(y) - pos), 1)
@@ -52,7 +51,7 @@ def log_experiment(name, params, metrics):
 
 
 def train_and_select(X_tr, y_tr, X_va, y_va):
-    """训练多个候选模型，按验证集 ROC-AUC 择优保存。"""
+    """Train candidate models and persist the best one by validation ROC-AUC."""
     candidates = {
         "logreg_baseline": (
             LogisticRegression(max_iter=1000, class_weight="balanced"),
@@ -79,5 +78,5 @@ def train_and_select(X_tr, y_tr, X_va, y_va):
             best = {"name": name, "model": model, "metrics": metrics, "auc": metrics["roc_auc"]}
     MODEL_DIR.mkdir(parents=True, exist_ok=True)
     joblib.dump(best["model"], MODEL_DIR / "model.joblib")
-    print(f"[train] 最优模型 {best['name']} 已保存到 models/model.joblib")
+    print(f"[train] Best model '{best['name']}' saved to models/model.joblib")
     return best["name"], best["model"], best["metrics"]
