@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# 数据与模型产物（不入库：避免大文件，防止数据泄露）
+data/
+models/
+experiments/
+mlruns/
+*.joblib
+*.pkl
+
+# IDE / 系统
+.idea/
+.vscode/
+.DS_Store
